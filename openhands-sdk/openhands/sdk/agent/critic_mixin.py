@@ -10,7 +10,6 @@ from openhands.sdk.logger import get_logger
 from openhands.sdk.tool import Action
 from openhands.sdk.tool.builtins import FinishAction
 
-
 if TYPE_CHECKING:
     from openhands.sdk.conversation import LocalConversation
     from openhands.sdk.critic.base import CriticBase
@@ -20,7 +19,6 @@ logger = get_logger(__name__)
 
 # Key for storing iterative refinement iteration count in agent_state
 ITERATIVE_REFINEMENT_ITERATION_KEY = "iterative_refinement_iteration"
-
 
 class CriticMixin:
     """Mixin providing critic evaluation and iterative refinement functionality.
@@ -50,6 +48,7 @@ class CriticMixin:
         self, conversation: LocalConversation, event: ActionEvent | MessageEvent
     ) -> CriticResult | None:
         """Run critic evaluation on the current event and history."""
+
         if self.critic is None:
             return None
 
@@ -71,6 +70,7 @@ class CriticMixin:
             return critic_result
         except Exception as e:
             logger.error(f"✗ Critic evaluation failed: {e}", exc_info=True)
+            raise
             return None
 
     def _check_iterative_refinement(

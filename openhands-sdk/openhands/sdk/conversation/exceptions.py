@@ -1,5 +1,6 @@
-from openhands.sdk.conversation.types import ConversationID
+import traceback
 
+from openhands.sdk.conversation.types import ConversationID
 
 ISSUE_URL = "https://github.com/OpenHands/software-agent-sdk/issues/new"
 
@@ -58,6 +59,19 @@ class ConversationRunError(RuntimeError):
         lines = [
             f"Conversation run failed for id={conversation_id}: {original_exception}",
         ]
+        tb = "".join(
+            traceback.format_exception(
+                type(original_exception),
+                original_exception,
+                original_exception.__traceback__,
+            )
+        )
+
+        message = (
+            f"Conversation run failed for id={conversation_id}: "
+            f"{type(original_exception).__name__}: {original_exception}\n\n"
+            f"Traceback:\n{tb}"
+        )
 
         if persistence_dir:
             lines.append(f"\nConversation logs are stored at: {persistence_dir}")
@@ -65,4 +79,4 @@ class ConversationRunError(RuntimeError):
             lines.append(f"  {ISSUE_URL}")
             lines.append("and attach the conversation logs from the directory above.")
 
-        return "\n".join(lines)
+        return message+"\n\n"+"\n".join(lines)

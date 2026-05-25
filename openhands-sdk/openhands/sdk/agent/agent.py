@@ -6,83 +6,48 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from pydantic import PrivateAttr, ValidationError, model_validator
-
 import openhands.sdk.security.analyzer as analyzer
 import openhands.sdk.security.risk as risk
 from openhands.sdk.agent.base import AgentBase
 from openhands.sdk.agent.critic_mixin import CriticMixin
 from openhands.sdk.agent.parallel_executor import ParallelToolExecutor
-from openhands.sdk.agent.response_dispatch import (
-    LLMResponseType,
-    ResponseDispatchMixin,
-    classify_response,
-)
-from openhands.sdk.agent.utils import (
-    fix_malformed_tool_arguments,
-    make_llm_completion,
-    normalize_tool_call,
-    parse_tool_call_arguments,
-    prepare_llm_messages,
-)
-from openhands.sdk.conversation import (
-    ConversationCallbackType,
-    ConversationState,
-    ConversationTokenCallbackType,
-    LocalConversation,
-)
+from openhands.sdk.agent.response_dispatch import (LLMResponseType,
+                                                   ResponseDispatchMixin,
+                                                   classify_response)
+from openhands.sdk.agent.utils import (fix_malformed_tool_arguments,
+                                       make_llm_completion,
+                                       normalize_tool_call,
+                                       parse_tool_call_arguments,
+                                       prepare_llm_messages)
+from openhands.sdk.conversation import (ConversationCallbackType,
+                                        ConversationState,
+                                        ConversationTokenCallbackType,
+                                        LocalConversation)
 from openhands.sdk.conversation.state import ConversationExecutionStatus
-from openhands.sdk.event import (
-    ActionEvent,
-    AgentErrorEvent,
-    Event,
-    MessageEvent,
-    ObservationEvent,
-    SystemPromptEvent,
-    TokenEvent,
-    UserRejectObservation,
-)
-from openhands.sdk.event.condenser import (
-    Condensation,
-    CondensationRequest,
-)
-from openhands.sdk.llm import (
-    LLMResponse,
-    Message,
-    MessageToolCall,
-    ReasoningItemModel,
-    RedactedThinkingBlock,
-    TextContent,
-    ThinkingBlock,
-)
-from openhands.sdk.llm.exceptions import (
-    FunctionCallValidationError,
-    LLMContextWindowExceedError,
-    LLMMalformedConversationHistoryError,
-)
+from openhands.sdk.event import (ActionEvent, AgentErrorEvent, Event,
+                                 MessageEvent, ObservationEvent,
+                                 SystemPromptEvent, TokenEvent,
+                                 UserRejectObservation)
+from openhands.sdk.event.condenser import Condensation, CondensationRequest
+from openhands.sdk.llm import (LLMResponse, Message, MessageToolCall,
+                               ReasoningItemModel, RedactedThinkingBlock,
+                               TextContent, ThinkingBlock)
+from openhands.sdk.llm.exceptions import (FunctionCallValidationError,
+                                          LLMContextWindowExceedError,
+                                          LLMMalformedConversationHistoryError)
 from openhands.sdk.logger import get_logger
-from openhands.sdk.observability.laminar import (
-    maybe_init_laminar,
-    observe,
-    should_enable_observability,
-)
+from openhands.sdk.observability.laminar import (maybe_init_laminar, observe,
+                                                 should_enable_observability)
 from openhands.sdk.observability.utils import extract_action_name
 from openhands.sdk.security.llm_analyzer import LLMSecurityAnalyzer
-from openhands.sdk.tool import (
-    Action,
-    Observation,
-)
-
+from openhands.sdk.tool import Action, Observation
+from pydantic import PrivateAttr, ValidationError, model_validator
 
 if TYPE_CHECKING:
     from openhands.sdk.tool import ToolDefinition
-from openhands.sdk.mcp.tool import MCPToolDefinition
-from openhands.sdk.tool.builtins import (
-    FinishAction,
-    FinishTool,
-    ThinkAction,
-)
 
+from openhands.sdk.mcp.tool import MCPToolDefinition
+from openhands.sdk.tool.builtins import FinishAction, FinishTool, ThinkAction
 
 logger = get_logger(__name__)
 maybe_init_laminar()
@@ -479,6 +444,7 @@ class Agent(CriticMixin, ResponseDispatchMixin, AgentBase):
         on_event: ConversationCallbackType,
         on_token: ConversationTokenCallbackType | None = None,
     ) -> None:
+
         state = conversation.state
         # Check for pending actions (implicit confirmation)
         # and execute them before sampling new actions.
